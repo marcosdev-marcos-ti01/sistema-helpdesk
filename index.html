@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="icon" href="data:,">
+    <meta charset="UTF-8">
+    <title>Help Desk</title>
+</head>
+<body>
+    
+<h1>Abrir Chamados</h1>  
+
+<input id="titulo" placeholder="Título"><br><br>
+<textarea id="descricao" placeholder="Descrição"></textarea><br><br>
+
+<button onclick="criarChamado()">Enviar</button>
+
+<h2>Chamados</h2>
+<ul id="lista"></ul>
+
+<script>
+async function criarChamado() {
+    const titulo = document.getElementById('titulo').value;
+    const descricao = document.getElementById('descricao').value;
+    await fetch('http://localhost:3000/chamado', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ titulo, descricao})
+    });
+
+    carregarChamados();
+}
+
+async function carregarChamados() {
+    const res = await fetch('http://localhost:3000/chamados');
+    const dados = await res.json();
+
+    const lista = document.getElementById('lista');
+    lista.innerHTML = '';
+
+    dados.forEach(c => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+             ${c.titulo} - ${c.status}
+             <button onclick="finalizar('${c.id}')">Finalizar</button>
+        `;
+        lista.appendChild(li);     
+    });
+}
+
+async function finalizar(id) {
+    await fetch(`http://localhost:3000/chamado/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'resolvido' })
+    });
+
+    carregarChamados();
+}
+
+carregarChamados();
+</script>
+
+</body>
+</html>
+    
+
+
+
+
